@@ -13,8 +13,11 @@ import {
   serverTimestamp,
   updateDoc,
 } from "firebase/firestore";
+import { motion } from "framer-motion";
 import { db } from "../firebase";
-import { motion, AnimatePresence } from "framer-motion";
+import ChatHeader from "../components/chat/ChatHeader";
+import MessageList from "../components/chat/MessageList";
+import ChatComposer from "../components/chat/ChatComposer";
 
 export default function Room() {
   const { roomId } = useParams();
@@ -23,20 +26,21 @@ export default function Room() {
 
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
-  const [username] = useState("Agent-" + Math.floor(Math.random() * 9000 + 1000));
+  const [username] = useState(
+    () => "Agent-" + Math.floor(Math.random() * 9000 + 1000)
+  );
   const [typingUser, setTypingUser] = useState(null);
-  const [vaporizing, setVaporizing] = useState(false);
+  const [dissolving, setDissolving] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  /* ---------------- CHECK ROOM ---------------- */
   useEffect(() => {
-    const checkRoom = async () => {
-      const roomRef = doc(db, "rooms", roomId);
-      const roomSnap = await getDoc(roomRef);
+    const roomRef = doc(db, "rooms", roomId);
 
+    const checkRoom = async () => {
+      const roomSnap = await getDoc(roomRef);
       if (!roomSnap.exists()) {
-        alert("This room does not exist or has already evaporated.");
+        alert("This room does not exist or has already been deleted.");
         navigate("/");
-        return;
       }
     };
 
@@ -47,64 +51,47 @@ export default function Room() {
       orderBy("createdAt")
     );
 
-    const unsubscribeOuter = onSnapshot(doc(db, "rooms", roomId), (docSnap) => {
-      if (!docSnap.exists()) {
+    const unsubscribeRoom = onSnapshot(roomRef, (snap) => {
+      if (!snap.exists()) {
         navigate("/");
+        return;
+      }
+      const data = snap.data();
+      if (data.typing && data.typing !== username) {
+        setTypingUser(data.typing);
+      } else {
+        setTypingUser(null);
       }
     });
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const msgs = snapshot.docs.map((d) => ({
-        id: d.id,
-        ...d.data(),
-      }));
-      setMessages(msgs);
+    const unsubscribeMessages = onSnapshot(q, (snapshot) => {
+      setMessages(
+        snapshot.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        }))
+      );
     });
 
     return () => {
-      unsubscribe();
-      unsubscribeOuter();
+      unsubscribeRoom();
+      unsubscribeMessages();
     };
-  }, [roomId, navigate]);
+  }, [roomId, navigate, username]);
 
-  /* ---------------- AUTO SCROLL ---------------- */
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, typingUser]);
 
-  /* ---------------- TYPING LISTENER ---------------- */
-  useEffect(() => {
-    const roomRef = doc(db, "rooms", roomId);
-
-    const unsub = onSnapshot(roomRef, (snap) => {
-      if (snap.exists()) {
-        const data = snap.data();
-        if (data.typing && data.typing !== username) {
-          setTypingUser(data.typing);
-        } else {
-          setTypingUser(null);
-        }
-      }
-    });
-
-    return () => unsub();
-  }, [roomId, username]);
-
-  /* ---------------- HANDLE TYPING ---------------- */
   const handleTyping = async () => {
     const roomRef = doc(db, "rooms", roomId);
-    await updateDoc(roomRef, {
-      typing: username,
-    }).catch(() => {});
+    await updateDoc(roomRef, { typing: username }).catch(() => {});
 
     setTimeout(async () => {
-      await updateDoc(roomRef, {
-        typing: null,
-      }).catch(() => {});
+      await updateDoc(roomRef, { typing: null }).catch(() => {});
     }, 2000);
   };
 
-  /* ---------------- SEND MESSAGE ---------------- */
   const sendMessage = async (e) => {
     e?.preventDefault();
     if (!message.trim()) return;
@@ -118,17 +105,12 @@ export default function Room() {
       createdAt: serverTimestamp(),
     });
 
-    const roomRef = doc(db, "rooms", roomId);
-    await updateDoc(roomRef, {
-      typing: null,
-    }).catch(() => {});
+    await updateDoc(doc(db, "rooms", roomId), { typing: null }).catch(() => {});
   };
 
-  /* ---------------- END CHAT ---------------- */
   const endChat = async () => {
-    setVaporizing(true);
-    
-    // Play vaporize animation for a moment before actually deleting
+    setDissolving(true);
+
     setTimeout(async () => {
       try {
         const messagesRef = collection(db, "rooms", roomId, "messages");
@@ -144,14 +126,23 @@ export default function Room() {
       } finally {
         navigate("/");
       }
-    }, 1400); // Matches animation duration
+    }, 1200);
   };
 
-  /* ---------------- FORMAT TIME ---------------- */
+  const copyLink = async () => {
+    const url = `${window.location.origin}/room/${roomId}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
   const formatTime = (timestamp) => {
-    if (!timestamp) return "";
-    const date = timestamp.toDate();
-    return date.toLocaleTimeString([], {
+    if (!timestamp?.toDate) return "";
+    return timestamp.toDate().toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
     });
@@ -159,103 +150,35 @@ export default function Room() {
 
   return (
     <motion.div
-      className={`room-wrapper ${vaporizing ? "vaporize-effect" : ""}`}
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, filter: "blur(20px)" }}
-      transition={{ duration: 0.4 }}
+      className={`room-page ${dissolving ? "room-dissolving" : ""}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
     >
-      <div className="room-bg"></div>
+      <ChatHeader
+        roomId={roomId}
+        username={username}
+        onEndRoom={endChat}
+        onCopyLink={copyLink}
+        copied={copied}
+      />
 
-      {/* HEADER */}
-      <header className="room-header glass-panel" style={{ borderRadius: 0, borderTop: 0, borderLeft: 0, borderRight: 0 }}>
-        <div className="room-title-area">
-          <img src="/logo.png?v=2" alt="Logo" style={{ height: "32px" }} />
-          <div className="room-id-badge">
-            <i className="fas fa-lock" style={{ marginRight: "6px", fontSize: "12px" }}></i>
-            {roomId}
-          </div>
-        </div>
-
-        <div style={{ display: "flex", gap: "15px", alignItems: "center" }}>
-          <div className="user-badge">
-            <div className="user-dot"></div>
-            {username}
-          </div>
-
-          <button className="btn-end" onClick={endChat}>
-            <i className="fas fa-power-off"></i> 
-            <span className="hide-on-mobile" style={{ marginLeft: "6px" }}>Vaporize</span>
-          </button>
-        </div>
-      </header>
-
-      {/* CHAT AREA */}
-      <main className="chat-container">
-        <div className="chat-messages">
-          <AnimatePresence initial={false}>
-            {messages.map((msg) => {
-              const isSelf = msg.username === username;
-
-              return (
-                <motion.div
-                  key={msg.id}
-                  initial={{ opacity: 0, y: 15, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                  className={`message-wrapper ${isSelf ? "self" : "other"}`}
-                >
-                  <div className="message-meta">
-                    <span className="username">{isSelf ? "You" : msg.username}</span>
-                    <span className="time">{formatTime(msg.createdAt)}</span>
-                  </div>
-                  <div className="message-bubble">
-                    {msg.text}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-
-          {typingUser && (
-            <motion.div 
-              initial={{ opacity: 0 }} 
-              animate={{ opacity: 1 }} 
-              exit={{ opacity: 0 }} 
-              className="message-wrapper other" 
-              style={{ marginTop: '10px' }}
-            >
-              <div className="message-bubble" style={{ padding: "10px 16px", display: "flex", alignItems: "center", gap: "10px" }}>
-                <span style={{ fontSize: "12px", color: "var(--text-muted)", fontStyle: "italic" }}>
-                  {typingUser} typing
-                </span>
-                <div className="typing-dots">
-                  <span></span><span></span><span></span>
-                </div>
-              </div>
-            </motion.div>
-          )}
-          <div ref={bottomRef} style={{ height: "1px" }}></div>
-        </div>
-
-        {/* INPUT */}
-        <div className="chat-input-wrapper">
-          <form className="chat-input-box" onSubmit={sendMessage}>
-            <input
-              value={message}
-              onChange={(e) => {
-                setMessage(e.target.value);
-                handleTyping();
-              }}
-              placeholder="Message the void..."
-              disabled={vaporizing}
-              autoFocus
-            />
-            <button type="submit" className="btn-send" disabled={vaporizing || !message.trim()}>
-              <i className="fas fa-paper-plane"></i>
-            </button>
-          </form>
-        </div>
+      <main className="chat-main">
+        <MessageList
+          messages={messages}
+          username={username}
+          formatTime={formatTime}
+          typingUser={typingUser}
+          bottomRef={bottomRef}
+        />
+        <ChatComposer
+          message={message}
+          setMessage={setMessage}
+          onSend={sendMessage}
+          onTyping={handleTyping}
+          disabled={dissolving}
+        />
       </main>
     </motion.div>
   );

@@ -1,91 +1,75 @@
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import Navbar from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+
+const STEPS = [
+  {
+    num: "01",
+    title: "Create a room",
+    text: "You get a 6-character code. No signup, no email, no profile.",
+  },
+  {
+    num: "02",
+    title: "Share the code",
+    text: "Send the code or link to whoever you want in the conversation.",
+  },
+  {
+    num: "03",
+    title: "Talk in real time",
+    text: "Messages sync instantly. You'll see when someone is typing.",
+  },
+  {
+    num: "04",
+    title: "End it",
+    text: "When someone ends the room, every message is deleted. Nothing stays.",
+  },
+];
 
 export default function About() {
   return (
-    <motion.div
-      className="about-page"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.6 }}
-    >
-      {/* Navbar */}
-      <header className="navbar">
-        <div className="brand">Vapour</div>
-        <nav>
-          <Link to="/">Home</Link>
-          <Link to="/about">About</Link>
-        </nav>
-      </header>
+    <div className="page-shell about-page">
+      <Navbar showCta={false} />
 
-      {/* Hero */}
-      <section className="about-hero">
-        <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          Conversations.
-          <br />
-          <span className="gradient-text">
-            That Disappear.
-          </span>
-        </motion.h1>
+      <main className="page-content">
+        <section className="about-hero container">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            <h1>Conversations that disappear.</h1>
+            <p className="about-lead">
+              Vapour is a privacy-first chat platform where rooms exist only
+              for as long as you need them.
+            </p>
+          </motion.div>
+        </section>
 
-        <p>
-          Vapour is a privacy-first anonymous chat platform
-          where conversations exist temporarily — and vanish
-          when the chat ends.
-        </p>
-      </section>
+        <section className="about-steps container">
+          {STEPS.map((step, i) => (
+            <motion.article
+              key={step.num}
+              className="about-step"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.35, delay: i * 0.06 }}
+            >
+              <span className="about-step-num">{step.num}</span>
+              <div>
+                <h2>{step.title}</h2>
+                <p>{step.text}</p>
+              </div>
+            </motion.article>
+          ))}
+        </section>
 
-      {/* Features */}
-      <section className="features-section">
-        <FeatureCard
-          title="Private Rooms"
-          text="Each chat room is accessible only through a unique invite link or code."
-        />
-        <FeatureCard
-          title="Ephemeral Messages"
-          text="When the chat ends, the room and messages dissolve completely."
-        />
-        <FeatureCard
-          title="Anonymous Identity"
-          text="Users are assigned temporary usernames. No signup required."
-        />
-        <FeatureCard
-          title="Real-Time Experience"
-          text="Instant messaging, typing indicators, and smooth interactions."
-        />
-      </section>
+        <section className="about-closing container">
+          <h2>Privacy isn&apos;t a feature. It&apos;s the foundation.</h2>
+        </section>
+      </main>
 
-      {/* Closing */}
-      <section className="about-footer">
-        <h2>
-          Privacy isn’t a feature.
-          <br />
-          <span className="gradient-text">
-            It’s the foundation.
-          </span>
-        </h2>
-      </section>
-    </motion.div>
-  );
-}
-
-/* Feature Card Component */
-
-function FeatureCard({ title, text }) {
-  return (
-    <motion.div
-      className="feature-card"
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      viewport={{ once: true }}
-    >
-      <h3>{title}</h3>
-      <p>{text}</p>
-    </motion.div>
+      <Footer />
+    </div>
   );
 }

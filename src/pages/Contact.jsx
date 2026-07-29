@@ -1,85 +1,63 @@
-import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import Navbar from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
 
 export default function Contact() {
-  const navigate = useNavigate();
-
   return (
-    <div className="contact-wrapper">
+    <div className="page-shell contact-page">
+      <Navbar showCta={false} />
 
-      {/* NAVBAR */}
-      <header className="navbar">
-        <div className="brand-container" onClick={() => navigate("/")}>
-          <img src="/logo.png?v=2" alt="Vapour Logo" className="brand-logo" />
-          <span className="brand-text text-gradient">Vapour</span>
-        </div>
+      <main className="page-content">
+        <section className="contact-section container">
+          <motion.div
+            className="contact-card"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            <h1>Get in touch</h1>
+            <p className="contact-lead">
+              Support, feedback, collaboration, or just saying hello — I&apos;m
+              open to it.
+            </p>
 
-        <nav>
-          <a href="/">Home</a>
-          <a href="/about">About</a>
-        </nav>
-      </header>
+            <div className="contact-email-block">
+              <span className="contact-label">Email</span>
+              <a href="mailto:misharohan1275@gmail.com" className="contact-email">
+                misharohan1275@gmail.com
+              </a>
+            </div>
 
-      {/* CONTACT CONTENT */}
-      <section className="contact-section">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          className="contact-card"
-        >
-          <h1 className="contact-title">
-            Let’s Connect.
-          </h1>
+            <div className="contact-social">
+              <a
+                href="https://github.com/rohan1275"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub
+              </a>
+              <span className="contact-divider">·</span>
+              <a
+                href="https://www.linkedin.com/in/rohanmishra12"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LinkedIn
+              </a>
+              <span className="contact-divider">·</span>
+              <a
+                href="https://instagram.com/rohan_1275"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Instagram
+              </a>
+            </div>
+          </motion.div>
+        </section>
+      </main>
 
-          <p className="contact-description">
-            Whether you're reaching out for support, collaboration, 
-            project opportunities, or innovative partnerships —
-            I’m always open to meaningful conversations.
-          </p>
-
-          {/* Email first in text form */}
-          <div className="contact-email">
-            <span>Email:</span>
-            <a href="mailto:misharohan1275@gmail.com">
-              misharohan1275@gmail.com
-            </a>
-          </div>
-
-          {/* Social Icons */}
-          <div className="contact-icons">
-
-            <a
-              href="https://github.com/rohan1275"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-icon"
-            >
-              <i className="fab fa-github"></i>
-            </a>
-
-            <a
-              href="https://www.linkedin.com/in/rohanmishra12"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-icon"
-            >
-              <i className="fab fa-linkedin"></i>
-            </a>
-
-            <a
-              href="https://instagram.com/rohan_1275"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-icon"
-            >
-              <i className="fab fa-instagram"></i>
-            </a>
-
-          </div>
-        </motion.div>
-      </section>
-
+      <Footer />
     </div>
   );
 }

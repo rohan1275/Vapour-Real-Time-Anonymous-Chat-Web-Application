@@ -1,0 +1,61 @@
+:root {
+  /* Surfaces */
+  --bg-base: #f6f5f2;
+  --bg-elevated: #ffffff;
+  --bg-muted: #eceae6;
+  --bg-inverse: #14161a;
+
+  /* Text */
+  --text-primary: #1c1e22;
+  --text-secondary: #5c6370;
+  --text-tertiary: #8b929e;
+  --text-inverse: #f6f5f2;
+
+  /* Brand */
+  --accent: #4a6678;
+  --accent-soft: #dce6ec;
+  --accent-hover: #3a5363;
+
+  /* Semantic */
+  --danger: #b85c5c;
+  --danger-soft: #f5e8e8;
+  --success: #5a8a72;
+
+  /* Structure */
+  --border: rgba(20, 22, 26, 0.08);
+  --border-strong: rgba(20, 22, 26, 0.14);
+  --border-dark: rgba(246, 245, 242, 0.1);
+  --shadow-sm: 0 1px 2px rgba(20, 22, 26, 0.04);
+  --shadow-md: 0 8px 30px rgba(20, 22, 26, 0.06);
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Typography */
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: clamp(2.5rem, 5vw, 3.5rem);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 280ms;
+  --duration-slow: 900ms;
+
+  /* Layout */
+  --max-width: 1120px;
+  --chat-max-width: 680px;
+  --nav-height: 72px;
+}
